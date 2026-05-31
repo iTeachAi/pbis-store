@@ -1,0 +1,82 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Teacher Dashboard</h2>
+
+<p>
+    Welcome, <strong>{{ teacher.last_name }}</strong>.
+</p>
+
+<p>
+    Grade Level: <strong>{{ teacher.grade_level }}</strong><br>
+    Hall: <strong>{{ teacher.hall }}</strong><br>
+    Homeroom: <strong>{{ teacher.homeroom_name }}</strong><br>
+    Roster Count: <strong>{{ teacher.roster_count }}</strong>
+</p>
+
+<div class="no-print">
+    <a class="button" href="{% url 'teacher_roster_sheet' %}">
+        View Roster Login Sheet
+    </a>
+
+    <a class="button" href="{% url 'teacher_ticket_manager' %}">
+        Update Student Tickets
+    </a>
+
+    <form method="post" action="{% url 'teacher_add_student' %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit">
+            Add Student
+        </button>
+    </form>
+</div>
+
+<h3>Student Accounts</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Roster Number</th>
+            <th>Username</th>
+            <th>Temporary Password</th>
+            <th>Ticket Balance</th>
+            <th>Status</th>
+            <th>Remove</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for account in roster_accounts %}
+            <tr>
+                <td>{{ account.roster_number }}</td>
+                <td>{{ account.username }}</td>
+                <td>{{ account.initial_password }}</td>
+                <td>{{ account.ticket_balance }}</td>
+                <td>
+                    {% if account.active %}
+                        Active
+                    {% else %}
+                        Removed
+                    {% endif %}
+                </td>
+                <td>
+                    {% if account.active %}
+                        <form
+                            method="post"
+                            action="{% url 'teacher_delete_student' account.id %}"
+                            onsubmit="return confirm('Are you sure you want to remove this student account?');"
+                        >
+                            {% csrf_token %}
+                            <button type="submit" class="danger-button">
+                                Remove
+                            </button>
+                        </form>
+                    {% else %}
+                        <span class="small-note">Already removed</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

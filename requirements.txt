@@ -1,0 +1,9 @@
+Django
+Pillow
+gunicorn
+whitenoise
+dj-database-url
+psycopg[binary]
+python-decouple
+cloudinary
+django-cloudinary-storage

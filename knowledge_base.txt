@@ -1,0 +1,880 @@
+# PBIS Store Knowledge Base  
+## Fulfillment, Packaging, Delivery, and Role-Based Usage Guide
+
+---
+
+# 1. System Overview
+
+## Purpose of the PBIS Store System
+
+The PBIS Store is a digital reward store designed to help schools manage student reward orders, ticket balances, inventory, packaging, and delivery in a structured and trackable way.
+
+The system allows students to redeem tickets for store items while teachers, admins, and trained student workers manage the process from order submission to final delivery.
+
+The main purpose of the system is to create a smooth, accountable, and positive reward store experience for students while reducing confusion, lost orders, missing items, and untracked deliveries.
+
+---
+
+## What the System Is Used For
+
+The PBIS Store is used to:
+
+- Allow students to spend earned PBIS tickets.
+- Allow teachers to manage student ticket balances.
+- Allow admins to manage inventory, orders, workers, and fulfillment.
+- Allow trained student workers to help package and deliver orders.
+- Track each order from submission to delivery.
+- Require proof and confirmation before an order is marked complete.
+- Create a repeatable workflow for school reward distribution.
+
+---
+
+## Core Design Philosophy
+
+The system is designed around four main ideas:
+
+1. **Accountability**  
+   Every order should be tracked from the time it is placed to the time it is delivered.
+
+2. **Student Privacy**  
+   Students are identified by anonymous roster-based usernames instead of full names or student ID numbers.
+
+3. **Efficiency**  
+   Orders are processed through clear packaging and delivery workflows so teams can complete a large number of orders in a short period of time.
+
+4. **Positive School Culture**  
+   The workflow should be productive, organized, and positive for students, teachers, and workers.
+
+---
+
+# 2. Main System Benefits
+
+## Benefits for Students
+
+Students benefit because:
+
+- They can see their ticket balance.
+- They can choose rewards from a digital store.
+- They receive a clear receipt of what they ordered.
+- Their items are packed and delivered in an organized way.
+- The process feels professional and rewarding.
+
+---
+
+## Benefits for Teachers
+
+Teachers benefit because:
+
+- They can manage student ticket balances.
+- They can view their roster accounts.
+- They do not need to manually track every store order.
+- They confirm orders before final delivery.
+- They serve as the communication point if students have questions or issues.
+
+---
+
+## Benefits for Admins
+
+Admins benefit because:
+
+- They can manage the store inventory.
+- They can approve and track orders.
+- They can assign student workers.
+- They can monitor packaging and delivery progress.
+- They can view fulfillment history.
+- They can archive completed orders.
+
+---
+
+## Benefits for Student Workers
+
+Student workers benefit because:
+
+- They gain responsibility and leadership experience.
+- They learn how to follow an operational workflow.
+- They practice teamwork, communication, and accountability.
+- Their work can be tracked by role and progress.
+
+---
+
+# 3. User Roles
+
+## Student Role
+
+Students use the system to:
+
+- Log in with their assigned roster username.
+- View available tickets.
+- Shop for available items.
+- Submit orders.
+- Wait for delivery after the order is processed.
+
+Students should not directly negotiate, argue, or make changes with delivery workers. If a student has a concern, the delivery worker should direct the communication through the teacher.
+
+---
+
+## Teacher Role
+
+Teachers use the system to:
+
+- Register their homeroom roster.
+- Manage student ticket balances.
+- View student usernames.
+- Confirm student identity during delivery.
+- Confirm that the order is being delivered to the correct student.
+- Sign off on every delivered order.
+
+Teachers are the required adult confirmation point for delivery.
+
+No order should be marked delivered without teacher confirmation.
+
+---
+
+## Admin Role
+
+Admins use the system to:
+
+- Create store categories.
+- Add items and inventory.
+- Manage ticket costs.
+- Approve orders.
+- Assign workers.
+- Start packaging queues.
+- Start delivery queues.
+- Track fulfillment progress.
+- Archive completed order cycles.
+
+Admins are responsible for making sure all student workers are properly trained and assigned to the correct workflow.
+
+---
+
+## Student Worker Role
+
+Student workers can be assigned special privileges by the admin.
+
+Student workers may serve as:
+
+- Packers
+- Delivery workers
+
+Only vetted and trained students should receive worker privileges.
+
+Student workers should understand:
+
+- How to use the system.
+- How to follow assigned roles.
+- How to communicate respectfully.
+- How to handle confusion.
+- How to report issues.
+- Why teacher confirmation is required.
+
+---
+
+# 4. System Features
+
+## Store Features
+
+The store includes:
+
+- Categories
+- Items
+- Item images
+- Inventory counts
+- Ticket costs
+- Student ticket balances
+- Order receipts
+- Order status tracking
+
+Example categories:
+
+- Chips
+- Small Candy
+- Drinks
+- School Supplies
+- Special Rewards
+
+---
+
+## Order Features
+
+Each order includes:
+
+- Order number
+- Student roster username
+- Teacher
+- Grade level
+- Hallway
+- Homeroom
+- Items ordered
+- Quantity
+- Ticket cost
+- Order status
+
+---
+
+## Order Status Workflow
+
+Orders move through the following workflow:
+
+```text
+Pending
+↓
+Approved
+↓
+Queued for Packing
+↓
+Being Packed
+↓
+Packed
+↓
+Queued for Delivery
+↓
+Out for Delivery
+↓
+Delivered
+
+Orders may also be marked:
+
+Canceled
+Issue Reported
+5. Admin Workflow
+Admin Order Workflow
+
+Admins should follow this general process:
+
+Review pending orders.
+Approve valid orders.
+Queue approved orders for packing.
+Assign available packers.
+Monitor active packing assignments.
+Queue packed orders for delivery.
+Assign delivery workers by grade, hallway, and homeroom.
+Monitor delivery confirmations.
+Archive completed orders after the cycle is complete.
+Admin Worker Management
+
+Admins can give student workers access to tools based on their roster username.
+
+Example:
+
+Student Username: oliver01
+Role: Packer
+
+or:
+
+Student Username: oliver02
+Role: Delivery Worker
+
+Admin can assign:
+
+Can Pack Orders
+Can Deliver Orders
+Active Worker
+
+Admins should only assign these privileges to students who are trained, responsible, and prepared.
+
+6. Packaging Workflow Overview
+Purpose of the Packaging Workflow
+
+The packaging workflow is designed to quickly and accurately prepare student orders for delivery.
+
+The goal is to reduce mistakes by dividing responsibilities among a small crew.
+
+The recommended packaging crew has three roles:
+
+Item Fetcher
+System Logger / Photo Worker
+Wrapper / Labeler / Box Organizer
+Recommended Packaging Staffing
+
+The recommended staffing model is:
+
+2 packaging crews per hallway
+4 packaging crews per grade level
+12 packaging crews total across 3 grade levels
+
+This assumes:
+
+6th Grade = 4 crews
+7th Grade = 4 crews
+8th Grade = 4 crews
+
+Each hallway should have approximately:
+
+2 packaging crews
+
+Each grade level should have approximately:
+
+4 packaging crews
+
+The school-wide estimate is:
+
+12 total packaging crews
+Packaging Location Setup
+
+Inventory should be split while items are still in boxes.
+
+Recommended setup:
+
+Separate packaging areas by grade level.
+Use classrooms next door to each other when possible.
+Keep grade-level packaging teams close together.
+Split inventory by grade level before packaging begins.
+Use clearly labeled homeroom boxes for completed packages.
+
+Example setup:
+
+6th Grade Packaging Room
+7th Grade Packaging Room
+8th Grade Packaging Room
+
+Each room should have:
+
+Inventory boxes
+Packaging supplies
+Labels
+Homeroom delivery boxes
+Devices for logging and photo uploads
+Clear worker role assignments
+Packaging Crew Roles
+Role 1: Item Fetcher
+
+The Item Fetcher is responsible for finding and gathering the correct items for each order.
+
+Responsibilities:
+
+Read the order list.
+Locate the correct items.
+Pull the correct quantity.
+Hand items to the logger/photo worker.
+Ask for help if an item is missing.
+
+The Item Fetcher should not mark orders complete.
+
+Role 2: System Logger / Photo Worker
+
+The System Logger is responsible for tracking the order inside the system.
+
+Responsibilities:
+
+Open the assigned order.
+Confirm items were pulled.
+Take a picture of the packaged order.
+Upload the photo into the system.
+Mark the order as packed only after the photo is uploaded.
+
+This role creates accountability and proof that the order was packaged.
+
+Role 3: Wrapper / Labeler / Box Organizer
+
+The Wrapper is responsible for preparing the order for delivery.
+
+Responsibilities:
+
+Wrap or bag the items.
+Label the package with the correct student roster username.
+Place the package into the correct homeroom box.
+Make sure packages are organized by homeroom.
+
+The Wrapper should check the label carefully before placing the package in the box.
+
+7. Packaging Performance Estimate
+
+The packaging workflow estimates that one 3-person crew can complete approximately:
+
+2 orders per minute
+
+That means one crew can complete:
+
+30 orders in 15 minutes
+
+Estimated output:
+
+2 orders per minute
+× 15 minutes
+= 30 orders
+
+If crews are properly trained and inventory is already split, the estimated pace is achievable.
+
+Classroom Packaging Estimate
+
+One crew can package approximately:
+
+30 orders in 15 minutes
+
+This means:
+
+4 classrooms can be completed in approximately 1 hour
+
+Assuming:
+
+Orders are prepared.
+Inventory is organized.
+Workers know their roles.
+Devices are ready.
+Photos upload correctly.
+Labels are ready.
+Hallway Packaging Estimate
+
+With:
+
+2 crews per hallway
+
+And approximately:
+
+8 homerooms per hallway
+
+The estimated packaging time is:
+
+About 1 hour per hallway
+
+This assumes each crew handles a portion of the hallway and continues packaging as delivery teams rotate.
+
+8. Delivery Workflow Overview
+Purpose of the Delivery Workflow
+
+The delivery workflow is designed to ensure each packaged order reaches the correct student with teacher confirmation.
+
+Delivery workers do not simply drop off packages. They must confirm:
+
+Correct homeroom
+Correct student roster username
+Correct items
+Teacher sign-off
+Student confirmation
+Receipt confirmation
+Recommended Delivery Staffing
+
+The recommended delivery structure is:
+
+2 delivery crews
+
+Each delivery crew should have:
+
+2 students per crew
+
+Each crew includes:
+
+Box Manager
+System Confirmation Worker
+Delivery Crew Roles
+Role 1: Box Manager
+
+The Box Manager handles the physical packages.
+
+Responsibilities:
+
+Carry or manage the homeroom box.
+Locate the correct package.
+Hand the package only after confirmation.
+Keep packages organized.
+Return undelivered packages if needed.
+Role 2: System Confirmation Worker
+
+The System Confirmation Worker handles the digital confirmation process.
+
+Responsibilities:
+
+Open the delivery dashboard.
+Select the correct order.
+Confirm student username with the teacher.
+Review receipt/items with the student.
+Confirm teacher sign-off.
+Mark the order delivered only after all confirmations are complete.
+9. Delivery Rotation Timing
+
+Delivery crews can rotate while packaging crews continue working.
+
+Recommended schedule:
+
+Packagers arrive first.
+Delivery crews arrive 15 minutes later.
+
+Reason:
+
+Packagers need time to prepare the first set of delivery boxes.
+Delivery crews can begin once the first group of homeroom boxes is ready.
+While delivery crew #1 is delivering, packagers prepare the next round.
+While delivery crew #2 is delivering, packagers continue preparing the next route.
+
+Estimated delivery/packaging rotation:
+
+15 minutes for first packaging round
+15 minutes for delivery crew #1 trip
+15 minutes for delivery crew #2 trip
+
+Delivery crews should have about:
+
+30 minutes of rotation time
+
+This includes:
+
+15 minutes while packagers prepare the next delivery for delivery crew #2
+15 minutes while packagers prepare the next delivery trip
+10. Delivery Confirmation Rules
+
+Before marking an order delivered, delivery workers must complete all confirmation steps.
+
+Required confirmations:
+
+Confirm student username with teacher.
+Confirm items with student using the receipt.
+Confirm the teacher approves the delivery.
+Mark delivery complete in the system.
+
+The teacher must sign off on every single order before the order is marked delivered.
+
+No teacher confirmation means the order is not delivered.
+
+Delivery Confirmation Checklist
+
+Delivery worker must confirm:
+
+[ ] Student username matches the order
+[ ] Teacher confirms the student account
+[ ] Student confirms the items are correct
+[ ] Receipt/items were reviewed
+[ ] Teacher signs off
+[ ] Order is marked delivered in the system
+11. Communication Expectations
+How Workers Should Communicate
+
+Student workers should be trained to communicate respectfully, calmly, and clearly.
+
+Workers should say:
+
+“We are here to deliver the PBIS Store order for oliver01. Can you please confirm this roster username?”
+
+Workers should not say:
+
+“Is this your order?”
+
+without teacher confirmation.
+
+How Workers Should Respond to Student Questions
+
+Student workers should not directly solve disputes with students.
+
+If a student says:
+
+“I ordered something different.”
+
+The worker should respond:
+
+“Thank you for letting us know. We are going to check with your teacher and report the issue through the system.”
+
+If a student says:
+
+“I want to exchange this.”
+
+The worker should respond:
+
+“We cannot make exchanges during delivery. Please let your teacher know, and the teacher can communicate the issue through the correct process.”
+
+If a student says:
+
+“I am missing an item.”
+
+The worker should respond:
+
+“Thank you for telling us. We will not mark this complete until the teacher is aware and the issue is reported.”
+Communication Rule
+
+Delivery workers should communicate issues back through the teacher.
+
+They should not make promises such as:
+
+“We will bring you another one.”
+“You can switch it.”
+“You can get extra next time.”
+“I’ll fix it later.”
+
+Instead, they should say:
+
+“Your teacher will help report the issue so it can be handled correctly.”
+12. Training Expectations for Student Workers
+
+All student workers should be:
+
+Thoroughly vetted
+Trained
+Prepared
+Supervised
+
+Student workers should understand:
+
+Their exact role
+The system workflow
+How to log events
+How to upload photos
+How to confirm deliveries
+How to report problems
+How to speak respectfully
+Why accuracy matters
+Why Logging Matters
+
+Logging is important because:
+
+It proves the order was packed.
+It shows who handled the order.
+It protects students from missing items.
+It protects workers from confusion.
+It gives admin a record of the workflow.
+It helps solve disputes.
+
+Every major step should be tracked in the system.
+
+13. Packaging Training Guide
+
+Packers should be trained to:
+
+Read the order carefully.
+Match each item and quantity.
+Avoid rushing without checking.
+Take a clear photo of the packed order.
+Upload the photo before marking packed.
+Label the order correctly.
+Place the package in the correct homeroom box.
+Report missing inventory immediately.
+Packing Photo Expectations
+
+The packed order photo should show:
+
+All items clearly visible.
+The package before it is sealed if possible.
+The order label or student roster username.
+Enough detail to verify the order.
+
+A blurry or incomplete photo should not be accepted.
+
+14. Delivery Training Guide
+
+Delivery workers should be trained to:
+
+Carry the correct homeroom box.
+Enter the correct classroom.
+Speak to the teacher first.
+Confirm the student roster username with the teacher.
+Confirm items with the student using the receipt.
+Get teacher confirmation.
+Mark the order delivered in the system.
+Report issues instead of making direct promises.
+Delivery Script
+
+Recommended delivery script:
+
+“Good afternoon. We are delivering PBIS Store orders for this homeroom. The first order is for roster username oliver01. Can you please confirm this student before we deliver?”
+
+After teacher confirmation:
+
+“Thank you. We are now confirming the items with the student using the receipt.”
+
+After student confirmation:
+
+“Everything has been confirmed. We will now mark this order delivered.”
+
+If there is an issue:
+
+“Thank you for letting us know. We will report this issue and leave the order unresolved until it is reviewed.”
+15. Issue Handling
+Missing Item
+
+If an item is missing:
+
+Do not mark delivered.
+Notify the teacher.
+Add a note in the system.
+Return the order to admin or packaging station.
+Wait for admin direction.
+Wrong Item
+
+If the wrong item is in the package:
+
+Do not mark delivered.
+Notify the teacher.
+Add notes in the system.
+Return or hold the order.
+Admin decides the correction.
+Student Disagrees With Order
+
+If the student says the order is wrong:
+
+Ask the teacher to review.
+Compare to the receipt.
+Do not argue with the student.
+Do not promise an exchange.
+Report the issue.
+Teacher Is Unavailable
+
+If the teacher is not available:
+
+Do not deliver the order.
+Do not leave the package unattended.
+Mark the issue or leave notes.
+Return the package to the delivery station.
+Notify admin.
+16. Suggested Operating Schedule
+Recommended Start Sequence
+1. Admin approves orders.
+2. Packagers report to duty first.
+3. Inventory is split by grade level.
+4. Packaging crews begin.
+5. Delivery crews arrive 15 minutes later.
+6. Delivery crew #1 starts with ready homeroom boxes.
+7. Delivery crew #2 waits for next completed boxes.
+8. Packagers continue preparing the next delivery round.
+9. Delivery crews rotate until all homerooms are complete.
+10. Admin reviews dashboard and resolves issues.
+Timing Estimate
+
+Packaging:
+
+1 crew = 2 orders per minute
+1 crew = 30 orders per 15 minutes
+
+Hallway estimate:
+
+2 crews per hallway
+8 homerooms per hallway
+Estimated total packaging time = about 1 hour
+
+Delivery:
+
+2 delivery crews
+2 students per crew
+Delivery crew begins about 15 minutes after packagers
+Delivery crews rotate while packaging continues
+17. Recommended Supplies
+
+Packaging teams should have:
+
+Bags or wrapping material
+Labels
+Markers
+Homeroom boxes
+Devices for system access
+Inventory list
+Printed backup order list
+Tape if needed
+Clear workspace
+
+Delivery teams should have:
+
+Homeroom delivery boxes
+Device for confirmation
+Backup printed delivery list
+Issue reporting process
+Teacher confirmation expectations
+18. Admin Best Practices
+
+Admins should:
+
+Train all workers before giving access.
+Assign only responsible students.
+Keep crews small and focused.
+Monitor the fulfillment dashboard.
+Resolve issues quickly.
+Avoid overloading one crew.
+Keep grade-level inventory separate.
+Archive orders after the fulfillment cycle is complete.
+19. Teacher Best Practices
+
+Teachers should:
+
+Keep student roster usernames accessible.
+Confirm the student username before delivery.
+Review any issue with the delivery worker.
+Sign off only when the order is correct.
+Report problems through the proper process.
+Avoid sending students directly to workers for exchanges.
+20. Student Best Practices
+
+Students should:
+
+Use their own roster login.
+Check their ticket balance before ordering.
+Review their items at delivery.
+Speak respectfully if there is an issue.
+Communicate concerns to the teacher.
+Understand that delivery workers cannot make exchanges directly.
+21. Worker Best Practices
+
+Student workers should:
+
+Stay in their assigned role.
+Follow the checklist.
+Avoid guessing.
+Ask for help when unsure.
+Keep a positive attitude.
+Communicate through teachers.
+Log every required step.
+Never mark complete without proof or confirmation.
+22. RAG FAQ Section
+What is the PBIS Store?
+
+The PBIS Store is a digital reward store that allows students to spend PBIS tickets on items while teachers, admins, and student workers manage orders, packaging, delivery, and confirmations.
+
+Why does the system use roster usernames instead of student names?
+
+The system uses roster usernames to avoid storing student names or student ID numbers. A student is identified by a teacher-connected username such as oliver01.
+
+Who can update student ticket balances?
+
+Teachers can update ticket balances for students on their own homeroom roster. Admins can also manage records through the admin system.
+
+Who can assign student workers?
+
+Only admins should assign student workers. Admins can give student accounts packing or delivery privileges.
+
+What does a packer do?
+
+A packer helps prepare orders. The packer workflow includes pulling items, confirming items, uploading a photo, wrapping or labeling the order, and placing it in the correct homeroom box.
+
+What does a delivery worker do?
+
+A delivery worker delivers packed orders to homerooms. The delivery worker confirms the student username with the teacher, checks items with the student, gets teacher confirmation, and marks the order delivered.
+
+Can delivery workers exchange items for students?
+
+No. Delivery workers should not make exchanges directly. If a student has a concern, the worker should communicate the issue through the teacher.
+
+Is teacher confirmation required?
+
+Yes. The teacher must sign off on every order before it is marked delivered.
+
+What happens if the teacher is unavailable?
+
+The order should not be delivered. The delivery worker should return the package or report the issue according to the admin process.
+
+What happens if an item is missing?
+
+The order should not be marked delivered. The worker should notify the teacher, report the issue, and wait for admin direction.
+
+How many packaging crews are recommended?
+
+The recommended setup is 2 packaging crews per hallway, 4 crews per grade level, and 12 total packaging crews across 3 grade levels.
+
+How many students are in a packaging crew?
+
+A packaging crew should have 3 students:
+
+Item Fetcher
+System Logger / Photo Worker
+Wrapper / Labeler / Box Organizer
+How many students are in a delivery crew?
+
+A delivery crew should have 2 students:
+
+Box Manager
+System Confirmation Worker
+How fast can orders be packaged?
+
+A trained 3-person packaging crew can estimate about 2 orders per minute, or about 30 orders in 15 minutes.
+
+How should inventory be prepared?
+
+Inventory should be split by grade level while still in boxes. Each grade level should package in separate classrooms, preferably right next door to each other.
+
+When should delivery crews arrive?
+
+Packagers should arrive first. Delivery crews can arrive about 15 minutes later, after the first round of packages is ready.

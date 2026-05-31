@@ -1,0 +1,286 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Student Store</h2>
+
+<p>
+    Logged in as: <strong>{{ roster_account.username }}</strong><br>
+    Teacher: <strong>{{ roster_account.teacher.last_name }}</strong><br>
+    Grade: <strong>{{ roster_account.teacher.grade_level }}</strong><br>
+    Hall: <strong>{{ roster_account.teacher.hall }}</strong>
+</p>
+
+<div
+    id="ticketSummary"
+    data-balance="{{ roster_account.ticket_balance }}"
+    style="padding: 15px; border: 1px solid #ddd; border-radius: 10px; background: #f8fafc; margin-bottom: 20px;"
+>
+    <h3>Ticket Balance</h3>
+
+    <p>
+        Available Tickets:
+        <strong id="availableTickets">{{ roster_account.ticket_balance }}</strong>
+    </p>
+
+    <p>
+        Current Order Total:
+        <strong id="orderTotal">0</strong>
+    </p>
+
+    <p>
+        Remaining Tickets:
+        <strong id="remainingTickets">{{ roster_account.ticket_balance }}</strong>
+    </p>
+
+    <p id="ticketWarning" style="display: none; color: #dc2626; font-weight: bold;">
+        You do not have enough tickets for this order.
+    </p>
+</div>
+
+<form method="post" id="orderForm">
+    {% csrf_token %}
+
+    {% regroup store_items by category as category_groups %}
+
+    {% for category_group in category_groups %}
+        <div style="margin-bottom: 30px;">
+            <h3 style="border-bottom: 2px solid #e5e7eb; padding-bottom: 8px;">
+                {{ category_group.grouper.name }}
+                <span class="small-note">
+                    — {{ category_group.grouper.ticket_cost }} tickets each
+                </span>
+            </h3>
+
+            {% if category_group.grouper.details %}
+                <p class="small-note">{{ category_group.grouper.details }}</p>
+            {% endif %}
+
+            <div class="item-grid">
+                {% for item in category_group.list %}
+                    <div
+                        class="item-card store-item"
+                        data-item-id="{{ item.id }}"
+                        data-cost="{{ item.ticket_cost }}"
+                        data-inventory="{{ item.inventory_count }}"
+                    >
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                        {% else %}
+                            <div class="no-item-image">
+                                No Image
+                            </div>
+                        {% endif %}
+
+                        <h3>{{ item.name }}</h3>
+
+                        {% if item.details %}
+                            <p>{{ item.details }}</p>
+                        {% endif %}
+
+                        <p>
+                            <strong>Category:</strong> {{ item.category.name }}<br>
+                            <strong>Ticket Cost:</strong> {{ item.ticket_cost }}<br>
+                            <strong>Available:</strong> {{ item.inventory_count }}
+                        </p>
+
+                        {% if item.inventory_count > 0 %}
+                            <label for="quantity_{{ item.id }}">Quantity</label>
+
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <button
+                                    type="button"
+                                    class="quantity-btn minus-btn"
+                                    data-target="quantity_{{ item.id }}"
+                                >
+                                    -
+                                </button>
+
+                                <input
+                                    type="number"
+                                    id="quantity_{{ item.id }}"
+                                    name="quantity_{{ item.id }}"
+                                    class="quantity-input"
+                                    min="0"
+                                    max="{{ item.inventory_count }}"
+                                    value="0"
+                                    data-cost="{{ item.ticket_cost }}"
+                                    data-inventory="{{ item.inventory_count }}"
+                                    style="max-width: 90px; text-align: center;"
+                                >
+
+                                <button
+                                    type="button"
+                                    class="quantity-btn plus-btn"
+                                    data-target="quantity_{{ item.id }}"
+                                >
+                                    +
+                                </button>
+                            </div>
+                        {% else %}
+                            <p><strong>Out of stock</strong></p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% empty %}
+        <p>No store items are available right now.</p>
+    {% endfor %}
+
+    <br>
+
+    <button type="submit" id="submitOrderButton">
+        Submit Order
+    </button>
+</form>
+
+<script>
+    const ticketSummary = document.getElementById("ticketSummary");
+    const ticketBalance = parseFloat(ticketSummary.dataset.balance);
+
+    const orderTotalElement = document.getElementById("orderTotal");
+    const remainingTicketsElement = document.getElementById("remainingTickets");
+    const ticketWarning = document.getElementById("ticketWarning");
+    const submitOrderButton = document.getElementById("submitOrderButton");
+
+    const quantityInputs = document.querySelectorAll(".quantity-input");
+    const plusButtons = document.querySelectorAll(".plus-btn");
+    const minusButtons = document.querySelectorAll(".minus-btn");
+
+    function getCurrentTotal() {
+        let total = 0;
+
+        quantityInputs.forEach(function(input) {
+            const quantity = parseInt(input.value) || 0;
+            const cost = parseFloat(input.dataset.cost) || 0;
+
+            total += quantity * cost;
+        });
+
+        return total;
+    }
+
+    function formatTickets(value) {
+        if (Number.isInteger(value)) {
+            return value;
+        }
+
+        return value.toFixed(2);
+    }
+
+    function updateTicketDisplay() {
+        const currentTotal = getCurrentTotal();
+        const remainingTickets = ticketBalance - currentTotal;
+        const isOverLimit = currentTotal > ticketBalance;
+
+        orderTotalElement.textContent = formatTickets(currentTotal);
+        remainingTicketsElement.textContent = formatTickets(remainingTickets);
+
+        if (isOverLimit) {
+            ticketWarning.style.display = "block";
+            submitOrderButton.disabled = true;
+            submitOrderButton.classList.add("disabled-button");
+        } else {
+            ticketWarning.style.display = "none";
+            submitOrderButton.disabled = false;
+            submitOrderButton.classList.remove("disabled-button");
+        }
+
+        updateQuantityButtons();
+    }
+
+    function updateQuantityButtons() {
+        const currentTotal = getCurrentTotal();
+
+        plusButtons.forEach(function(button) {
+            const inputId = button.dataset.target;
+            const input = document.getElementById(inputId);
+
+            const currentQuantity = parseInt(input.value) || 0;
+            const itemCost = parseFloat(input.dataset.cost) || 0;
+            const inventory = parseInt(input.dataset.inventory) || 0;
+
+            const totalIfOneMore = currentTotal + itemCost;
+
+            const shouldDisable =
+                currentQuantity >= inventory ||
+                totalIfOneMore > ticketBalance;
+
+            button.disabled = shouldDisable;
+
+            if (shouldDisable) {
+                button.classList.add("disabled-button");
+            } else {
+                button.classList.remove("disabled-button");
+            }
+        });
+
+        minusButtons.forEach(function(button) {
+            const inputId = button.dataset.target;
+            const input = document.getElementById(inputId);
+
+            const currentQuantity = parseInt(input.value) || 0;
+
+            button.disabled = currentQuantity <= 0;
+
+            if (currentQuantity <= 0) {
+                button.classList.add("disabled-button");
+            } else {
+                button.classList.remove("disabled-button");
+            }
+        });
+    }
+
+    plusButtons.forEach(function(button) {
+        button.addEventListener("click", function() {
+            const inputId = button.dataset.target;
+            const input = document.getElementById(inputId);
+
+            const currentQuantity = parseInt(input.value) || 0;
+            const inventory = parseInt(input.dataset.inventory) || 0;
+
+            if (currentQuantity < inventory) {
+                input.value = currentQuantity + 1;
+            }
+
+            updateTicketDisplay();
+        });
+    });
+
+    minusButtons.forEach(function(button) {
+        button.addEventListener("click", function() {
+            const inputId = button.dataset.target;
+            const input = document.getElementById(inputId);
+
+            const currentQuantity = parseInt(input.value) || 0;
+
+            if (currentQuantity > 0) {
+                input.value = currentQuantity - 1;
+            }
+
+            updateTicketDisplay();
+        });
+    });
+
+    quantityInputs.forEach(function(input) {
+        input.addEventListener("input", function() {
+            let quantity = parseInt(input.value) || 0;
+            const inventory = parseInt(input.dataset.inventory) || 0;
+
+            if (quantity < 0) {
+                quantity = 0;
+            }
+
+            if (quantity > inventory) {
+                quantity = inventory;
+            }
+
+            input.value = quantity;
+
+            updateTicketDisplay();
+        });
+    });
+
+    updateTicketDisplay();
+</script>
+{% endblock %}

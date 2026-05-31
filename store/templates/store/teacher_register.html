@@ -1,0 +1,32 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Teacher Roster Registration</h2>
+
+<p>
+    Enter your homeroom information. The system will automatically create one anonymous student login for each roster number.
+</p>
+
+{% if messages %}
+    {% for message in messages %}
+        <div style="padding: 12px; margin-bottom: 15px; background: #fee2e2; border: 1px solid #dc2626; border-radius: 6px;">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+{% if form.errors %}
+    <div style="padding: 12px; margin-bottom: 15px; background: #fff7ed; border: 1px solid #f97316; border-radius: 6px;">
+        <strong>Form Errors:</strong>
+        {{ form.errors }}
+    </div>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Generate Student Accounts</button>
+</form>
+{% endblock %}

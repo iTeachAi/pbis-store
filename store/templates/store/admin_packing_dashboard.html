@@ -1,0 +1,203 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Admin Packing Dashboard</h2>
+
+<p>
+    Send approved orders into the packing queue and assign available packers.
+</p>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 15px; margin-bottom: 25px;">
+    <div class="summary-card">
+        <h3>Approved</h3>
+        <p>{{ approved_orders_count }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Queued</h3>
+        <p>{{ queued_orders_count }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Being Packed</h3>
+        <p>{{ being_packed_count }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Packed</h3>
+        <p>{{ packed_count }}</p>
+    </div>
+</div>
+
+<div class="item-card" style="margin-bottom: 25px;">
+    <h3>Step 1: Queue Approved Orders</h3>
+
+    <p>
+        This moves all approved orders into the packing queue.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="queue_approved_orders">
+
+        <button type="submit">
+            Add Approved Orders to Packing Queue
+        </button>
+    </form>
+</div>
+
+<div class="item-card" style="margin-bottom: 25px;">
+    <h3>Step 2: Select Available Packers</h3>
+
+    <p>
+        Select the packers who are available right now. Each selected packer will receive one queued order.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="assign_packers">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Select</th>
+                    <th>Packer</th>
+                    <th>Teacher</th>
+                    <th>Grade</th>
+                    <th>Hall</th>
+                    <th>Total Packed</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for packer in available_packers %}
+                    <tr>
+                        <td>
+                            <input type="checkbox" name="packer_ids" value="{{ packer.id }}">
+                        </td>
+                        <td>{{ packer.roster_account.username }}</td>
+                        <td>{{ packer.roster_account.teacher.last_name }}</td>
+                        <td>{{ packer.roster_account.teacher.grade_level }}</td>
+                        <td>{{ packer.roster_account.teacher.hall }}</td>
+                        <td>{{ packer.total_orders_packed }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            No active packers are available. Assign packer privileges from Worker Management first.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <br>
+
+        <button type="submit">
+            Send Orders to Selected Packers
+        </button>
+    </form>
+</div>
+
+<h3>Queued Orders</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Student</th>
+            <th>Teacher</th>
+            <th>Grade</th>
+            <th>Hall</th>
+            <th>Total Tickets</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for order in queued_orders %}
+            <tr>
+                <td>#{{ order.id }}</td>
+                <td>{{ order.roster_account.username }}</td>
+                <td>{{ order.teacher_last_name_snapshot }}</td>
+                <td>{{ order.grade_level_snapshot }}</td>
+                <td>{{ order.hall_snapshot }}</td>
+                <td>{{ order.total_price }}</td>
+                <td>{{ order.created_at|date:"M d, Y g:i A" }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="7">No orders are currently queued for packing.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Active Packing Assignments</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Packer</th>
+            <th>Student</th>
+            <th>Status</th>
+            <th>Assigned</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for assignment in active_assignments %}
+            <tr>
+                <td>#{{ assignment.order.id }}</td>
+                <td>{{ assignment.packer.roster_account.username }}</td>
+                <td>{{ assignment.order.roster_account.username }}</td>
+                <td>{{ assignment.get_status_display }}</td>
+                <td>{{ assignment.assigned_at|date:"M d, Y g:i A" }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="5">No active packing assignments.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Recently Completed Packing</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Packer</th>
+            <th>Student</th>
+            <th>Photo</th>
+            <th>Completed</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for assignment in completed_assignments %}
+            <tr>
+                <td>#{{ assignment.order.id }}</td>
+                <td>{{ assignment.packer.roster_account.username }}</td>
+                <td>{{ assignment.order.roster_account.username }}</td>
+                <td>
+                    {% if assignment.packed_photo %}
+                        <a href="{{ assignment.packed_photo.url }}" target="_blank">
+                            View Photo
+                        </a>
+                    {% else %}
+                        No photo
+                    {% endif %}
+                </td>
+                <td>{{ assignment.completed_at|date:"M d, Y g:i A" }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="5">No completed packing assignments yet.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

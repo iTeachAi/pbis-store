@@ -1,0 +1,53 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Roster Login Sheet</h2>
+
+<p>
+    Teacher: <strong>{{ teacher.last_name }}</strong><br>
+    Grade Level: <strong>{{ teacher.grade_level }}</strong><br>
+    Hall: <strong>{{ teacher.hall }}</strong><br>
+    Homeroom: <strong>{{ teacher.homeroom_name }}</strong>
+</p>
+
+<p class="small-note">
+    Print this page or save it as a PDF. Give each student their assigned roster login.
+</p>
+
+<div class="no-print">
+    <button onclick="window.print()">Print Login Sheet</button>
+
+    <a class="button" href="{% url 'teacher_ticket_manager' %}">
+        Update Student Tickets
+    </a>
+
+    <a class="button" href="{% url 'teacher_dashboard' %}">
+        Back to Teacher Dashboard
+    </a>
+</div>
+
+
+<table>
+    <thead>
+        <tr>
+            <th>Roster Number</th>
+            <th>Username</th>
+            <th>Temporary Password</th>
+            <th>Ticket Balance</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for account in roster_accounts %}
+            {% if account.active %}
+                <tr>
+                    <td>{{ account.roster_number }}</td>
+                    <td>{{ account.username }}</td>
+                    <td>{{ account.initial_password }}</td>
+                    <td>{{ account.ticket_balance }}</td>
+                </tr>
+            {% endif %}
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

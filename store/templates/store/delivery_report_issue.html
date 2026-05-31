@@ -1,0 +1,79 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Report Delivery Issue</h2>
+
+<p>
+    Order: <strong>#{{ order.id }}</strong><br>
+    Student Username: <strong>{{ order.roster_account.username }}</strong><br>
+    Teacher: <strong>{{ order.teacher_last_name_snapshot }}</strong><br>
+    Grade: <strong>{{ order.grade_level_snapshot }}</strong><br>
+    Hall: <strong>{{ order.hall_snapshot }}</strong>
+</p>
+
+<div class="item-card" style="margin-bottom: 20px;">
+    <h3>Order Items</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Quantity</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for order_item in order.items.all %}
+                <tr>
+                    <td>{{ order_item.store_item.name }}</td>
+                    <td>
+                        {% if order_item.store_item.category %}
+                            {{ order_item.store_item.category.name }}
+                        {% else %}
+                            No Category
+                        {% endif %}
+                    </td>
+                    <td>{{ order_item.quantity }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+
+    <label for="issue_type">Issue Type</label>
+    <select id="issue_type" name="issue_type" required>
+        <option value="">Select issue type</option>
+
+        {% for value, label in issue_type_choices %}
+            <option value="{{ value }}">{{ label }}</option>
+        {% endfor %}
+    </select>
+
+    <label for="description">Describe the Issue</label>
+    <textarea
+        id="description"
+        name="description"
+        rows="5"
+        required
+        placeholder="Example: Student is missing 1 Gatorade. Teacher confirmed the order should not be marked delivered yet."
+    ></textarea>
+
+    <p style="color: #dc2626; font-weight: bold;">
+        Do not mark this order delivered until admin resolves the issue.
+    </p>
+
+    <button type="submit" class="danger-button">
+        Submit Issue to Admin
+    </button>
+</form>
+
+<br>
+
+<a class="button" href="{% url 'delivery_dashboard' %}">
+    Back to Delivery Dashboard
+</a>
+{% endblock %}

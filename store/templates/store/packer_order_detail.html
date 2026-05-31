@@ -1,0 +1,114 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Pack Order #{{ order.id }}</h2>
+
+<p>
+    Student: <strong>{{ order.roster_account.username }}</strong><br>
+    Teacher: <strong>{{ order.teacher_last_name_snapshot }}</strong><br>
+    Grade: <strong>{{ order.grade_level_snapshot }}</strong><br>
+    Hall: <strong>{{ order.hall_snapshot }}</strong><br>
+    Status: <strong>{{ assignment.get_status_display }}</strong>
+</p>
+
+<h3>Items to Pack</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Checked</th>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Quantity</th>
+            <th>Ticket Cost</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for order_item in order.items.all %}
+            <tr>
+                <td>
+                    <input
+                        type="checkbox"
+                        name="item_checked_{{ order_item.id }}"
+                        form="completePackingForm"
+                    >
+                </td>
+
+                <td>{{ order_item.store_item.name }}</td>
+
+                <td>
+                    {% if order_item.store_item.category %}
+                        {{ order_item.store_item.category.name }}
+                    {% else %}
+                        No Category
+                    {% endif %}
+                </td>
+
+                <td>{{ order_item.quantity }}</td>
+                <td>{{ order_item.item_price_at_time_of_order }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<br>
+
+{% if assignment.status == "assigned" %}
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="start">
+
+        <button type="submit">
+            Start Packing This Order
+        </button>
+    </form>
+{% endif %}
+
+<hr>
+
+<h3>Complete Packing</h3>
+
+<p class="small-note">
+    Upload a picture of the packed order before marking it packed.
+</p>
+
+<form method="post" enctype="multipart/form-data" id="completePackingForm">
+    {% csrf_token %}
+
+    <input type="hidden" name="action" value="complete">
+
+    <label for="packed_photo">Packed Order Photo</label>
+    <input type="file" id="packed_photo" name="packed_photo" accept="image/*">
+
+    <label for="notes">Notes</label>
+    <textarea id="notes" name="notes" rows="4">{{ assignment.notes }}</textarea>
+
+    <button type="submit">
+        Mark Order Packed
+    </button>
+</form>
+
+<hr>
+
+<h3>Report an Issue</h3>
+
+<form method="post">
+    {% csrf_token %}
+
+    <input type="hidden" name="action" value="issue">
+
+    <label for="issue_notes">Issue Notes</label>
+    <textarea id="issue_notes" name="notes" rows="4" placeholder="Explain the issue with this order."></textarea>
+
+    <button type="submit" class="danger-button">
+        Report Issue
+    </button>
+</form>
+
+<br>
+
+<a class="button" href="{% url 'packer_dashboard' %}">
+    Back to Packing Dashboard
+</a>
+{% endblock %}

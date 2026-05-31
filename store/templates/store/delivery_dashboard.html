@@ -1,0 +1,112 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Delivery Dashboard</h2>
+
+<p>
+    Delivery Worker: <strong>{{ worker_profile.roster_account.username }}</strong>
+</p>
+
+{% if assignment %}
+    <div class="item-card" style="margin-bottom: 25px;">
+        <h3>Current Delivery Assignment</h3>
+
+        <p>
+            Homeroom: <strong>{{ assignment.homeroom_teacher.last_name }}</strong><br>
+            Grade: <strong>{{ assignment.grade_level }}</strong><br>
+            Hall: <strong>{{ assignment.hall }}</strong><br>
+            Status: <strong>{{ assignment.get_status_display }}</strong>
+        </p>
+
+        {% if assignment.status == "assigned" %}
+            <form method="post" action="{% url 'delivery_start_assignment' assignment.id %}">
+                {% csrf_token %}
+                <button type="submit">
+                    Start Delivery Route
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+    {% if assignment.status == "completed" %}
+        <div class="item-card">
+            <h3>Route Completed</h3>
+            <p>
+                This homeroom delivery assignment is complete.
+            </p>
+        </div>
+    {% else %}
+        <h3>Orders for This Homeroom</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Student Username</th>
+                    <th>Items</th>
+                    <th>Status</th>
+                    <th>Confirm</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td>#{{ order.id }}</td>
+                        <td>{{ order.roster_account.username }}</td>
+
+                        <td>
+                            {% for order_item in order.items.all %}
+                                <div>
+                                    {{ order_item.quantity }} × {{ order_item.store_item.name }}
+
+                                    {% if order_item.store_item.category %}
+                                        <span class="small-note">
+                                            ({{ order_item.store_item.category.name }})
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </td>
+
+                        <td>{{ order.get_status_display }}</td>
+
+                        <td>
+                            {% if assignment.status == "in_progress" and order.status == "out_for_delivery" %}
+                                <a class="button" href="{% url 'delivery_confirm_order' assignment.id order.id %}">
+                                    Confirm Delivery
+                                </a>
+                                <a class="button" href="{% url 'delivery_report_issue' assignment.id order.id %}">
+                                    Report Issue
+                                </a>
+                            {% else %}
+                                <span class="small-note">
+                                    Start route first
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">
+                            No remaining orders for this homeroom.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% else %}
+    <div class="item-card">
+        <h3>No Delivery Assignment</h3>
+
+        <p>
+            You do not have an active delivery assignment right now.
+        </p>
+
+        <a class="button" href="{% url 'worker_dashboard' %}">
+            Back to Worker Dashboard
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

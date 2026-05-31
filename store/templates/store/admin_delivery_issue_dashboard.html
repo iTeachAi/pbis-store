@@ -1,0 +1,117 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Delivery Issues</h2>
+
+<p>
+    Review issues reported by delivery workers and respond with instructions.
+</p>
+
+<h3>Open Issues</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Student</th>
+            <th>Teacher</th>
+            <th>Issue</th>
+            <th>Reported By</th>
+            <th>Description</th>
+            <th>Admin Response / Resolution</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for issue in open_issues %}
+            <tr>
+                <td>#{{ issue.order.id }}</td>
+                <td>{{ issue.order.roster_account.username }}</td>
+                <td>{{ issue.order.teacher_last_name_snapshot }}</td>
+                <td>{{ issue.get_issue_type_display }}</td>
+                <td>{{ issue.reported_by.roster_account.username }}</td>
+                <td>{{ issue.description }}</td>
+
+                <td>
+                    <form method="post" action="{% url 'admin_resolve_delivery_issue' issue.id %}">
+                        {% csrf_token %}
+
+                        <label for="admin_response_{{ issue.id }}">Admin Response</label>
+                        <textarea
+                            id="admin_response_{{ issue.id }}"
+                            name="admin_response"
+                            rows="4"
+                            placeholder="Example: Bring 1 Gatorade to Mr. Oliver’s room and return the order to delivery."
+                            required
+                        >{{ issue.admin_response }}</textarea>
+
+                        <label for="resolution_action_{{ issue.id }}">Resolution Action</label>
+                        <select id="resolution_action_{{ issue.id }}" name="resolution_action" required>
+                            <option value="save_response">Save Response Only</option>
+                            <option value="return_to_delivery">Resolved - Return to Delivery</option>
+                            <option value="mark_delivered">Resolved - Mark Delivered</option>
+                            <option value="cancel_order">Cancel Order</option>
+                        </select>
+
+                        <br><br>
+
+                        <button type="submit">
+                            Submit Admin Response
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="7">
+                    No open delivery issues.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Recently Resolved Issues</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Student</th>
+            <th>Issue</th>
+            <th>Status</th>
+            <th>Reported By</th>
+            <th>Admin Response</th>
+            <th>Resolved By</th>
+            <th>Resolved At</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for issue in resolved_issues %}
+            <tr>
+                <td>#{{ issue.order.id }}</td>
+                <td>{{ issue.order.roster_account.username }}</td>
+                <td>{{ issue.get_issue_type_display }}</td>
+                <td>{{ issue.get_status_display }}</td>
+                <td>{{ issue.reported_by.roster_account.username }}</td>
+                <td>{{ issue.admin_response }}</td>
+                <td>{{ issue.resolved_by }}</td>
+                <td>
+                    {% if issue.resolved_at %}
+                        {{ issue.resolved_at|date:"M d, Y g:i A" }}
+                    {% else %}
+                        Not resolved
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="8">
+                    No resolved delivery issues yet.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

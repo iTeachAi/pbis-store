@@ -1,0 +1,374 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Worker Management</h2>
+
+<p>
+    Search for a student roster username, assign worker privileges, edit roles, or remove worker access.
+</p>
+
+<div class="item-card" style="margin-bottom: 25px;">
+    <h3>Add Worker Access</h3>
+
+    <form method="get" style="margin-bottom: 20px;">
+        <label for="search">Search Student Username</label>
+        <input
+            type="text"
+            id="search"
+            name="search"
+            value="{{ search }}"
+            placeholder="Example: oliver01"
+        >
+
+        <button type="submit">Search</button>
+    </form>
+
+    {% if search and not searched_account %}
+        <div class="message">
+            No active student account found for <strong>{{ search }}</strong>.
+        </div>
+    {% endif %}
+
+    {% if searched_account %}
+        <div style="padding: 15px; border: 1px solid #ddd; border-radius: 10px; background: #f8fafc;">
+            <h3>Assign Worker Privileges</h3>
+
+            <p>
+                Student Account: <strong>{{ searched_account.username }}</strong><br>
+                Teacher: <strong>{{ searched_account.teacher.last_name }}</strong><br>
+                Grade: <strong>{{ searched_account.teacher.grade_level }}</strong><br>
+                Hall: <strong>{{ searched_account.teacher.hall }}</strong><br>
+                Current Tickets: <strong>{{ searched_account.ticket_balance }}</strong>
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <input type="hidden" name="action" value="save_from_search">
+                <input type="hidden" name="roster_account_id" value="{{ searched_account.id }}">
+
+                <label class="checkbox-line">
+                    <input
+                        type="checkbox"
+                        name="can_pack"
+                        {% if searched_account.worker_profile.can_pack %}checked{% endif %}
+                    >
+                    Can Pack Orders
+                </label>
+
+                <label class="checkbox-line">
+                    <input
+                        type="checkbox"
+                        name="can_deliver"
+                        {% if searched_account.worker_profile.can_deliver %}checked{% endif %}
+                    >
+                    Can Deliver Orders
+                </label>
+
+                <label class="checkbox-line">
+                    <input
+                        type="checkbox"
+                        name="active"
+                        {% if not searched_account.worker_profile or searched_account.worker_profile.active %}checked{% endif %}
+                    >
+                    Active Worker
+                </label>
+
+                <br>
+
+                <button type="submit">Save Worker Privileges</button>
+            </form>
+        </div>
+    {% endif %}
+</div>
+
+<h3>Packers</h3>
+
+<p class="small-note">
+    These workers can access the packing tool, receive assigned orders, upload packed-order photos, and mark orders packed.
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Student Username</th>
+            <th>Teacher</th>
+            <th>Grade</th>
+            <th>Hall</th>
+            <th>Roles</th>
+            <th>Status</th>
+            <th>Total Packed</th>
+            <th>Total Delivered</th>
+            <th>Last Active</th>
+            <th>Edit Roles</th>
+            <th>Remove</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for worker in packers %}
+            <tr>
+                <td>{{ worker.roster_account.username }}</td>
+                <td>{{ worker.roster_account.teacher.last_name }}</td>
+                <td>{{ worker.roster_account.teacher.grade_level }}</td>
+                <td>{{ worker.roster_account.teacher.hall }}</td>
+
+                <td>
+                    {% if worker.can_pack %}
+                        <span class="role-badge packer-badge">Packer</span>
+                    {% endif %}
+
+                    {% if worker.can_deliver %}
+                        <span class="role-badge delivery-badge">Delivery</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if worker.active %}
+                        <span class="status-badge active-badge">Active</span>
+                    {% else %}
+                        <span class="status-badge inactive-badge">Inactive</span>
+                    {% endif %}
+                </td>
+
+                <td>{{ worker.total_orders_packed }}</td>
+                <td>{{ worker.total_orders_delivered }}</td>
+
+                <td>
+                    {% if worker.last_active_at %}
+                        {{ worker.last_active_at|date:"M d, Y g:i A" }}
+                    {% else %}
+                        Not yet
+                    {% endif %}
+                </td>
+
+                <td>
+                    <form method="post" class="inline-edit-form">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="action" value="update_worker">
+                        <input type="hidden" name="worker_id" value="{{ worker.id }}">
+
+                        <label>
+                            <input type="checkbox" name="can_pack" {% if worker.can_pack %}checked{% endif %}>
+                            Pack
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="can_deliver" {% if worker.can_deliver %}checked{% endif %}>
+                            Deliver
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="active" {% if worker.active %}checked{% endif %}>
+                            Active
+                        </label>
+
+                        <button type="submit">Save</button>
+                    </form>
+                </td>
+
+                <td>
+                    <form
+                        method="post"
+                        onsubmit="return confirm('Remove worker access for {{ worker.roster_account.username }}? This will not delete the student account.');"
+                    >
+                        {% csrf_token %}
+
+                        <input type="hidden" name="action" value="delete_worker">
+                        <input type="hidden" name="worker_id" value="{{ worker.id }}">
+
+                        <button type="submit" class="danger-button">
+                            Remove
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="11">
+                    No packers have been assigned yet.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Delivery Workers</h3>
+
+<p class="small-note">
+    These workers can access the delivery tool, receive homeroom delivery assignments, confirm receipts, and mark orders delivered.
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Student Username</th>
+            <th>Teacher</th>
+            <th>Grade</th>
+            <th>Hall</th>
+            <th>Roles</th>
+            <th>Status</th>
+            <th>Total Packed</th>
+            <th>Total Delivered</th>
+            <th>Last Active</th>
+            <th>Edit Roles</th>
+            <th>Remove</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for worker in delivery_workers %}
+            <tr>
+                <td>{{ worker.roster_account.username }}</td>
+                <td>{{ worker.roster_account.teacher.last_name }}</td>
+                <td>{{ worker.roster_account.teacher.grade_level }}</td>
+                <td>{{ worker.roster_account.teacher.hall }}</td>
+
+                <td>
+                    {% if worker.can_pack %}
+                        <span class="role-badge packer-badge">Packer</span>
+                    {% endif %}
+
+                    {% if worker.can_deliver %}
+                        <span class="role-badge delivery-badge">Delivery</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if worker.active %}
+                        <span class="status-badge active-badge">Active</span>
+                    {% else %}
+                        <span class="status-badge inactive-badge">Inactive</span>
+                    {% endif %}
+                </td>
+
+                <td>{{ worker.total_orders_packed }}</td>
+                <td>{{ worker.total_orders_delivered }}</td>
+
+                <td>
+                    {% if worker.last_active_at %}
+                        {{ worker.last_active_at|date:"M d, Y g:i A" }}
+                    {% else %}
+                        Not yet
+                    {% endif %}
+                </td>
+
+                <td>
+                    <form method="post" class="inline-edit-form">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="action" value="update_worker">
+                        <input type="hidden" name="worker_id" value="{{ worker.id }}">
+
+                        <label>
+                            <input type="checkbox" name="can_pack" {% if worker.can_pack %}checked{% endif %}>
+                            Pack
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="can_deliver" {% if worker.can_deliver %}checked{% endif %}>
+                            Deliver
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="active" {% if worker.active %}checked{% endif %}>
+                            Active
+                        </label>
+
+                        <button type="submit">Save</button>
+                    </form>
+                </td>
+
+                <td>
+                    <form
+                        method="post"
+                        onsubmit="return confirm('Remove worker access for {{ worker.roster_account.username }}? This will not delete the student account.');"
+                    >
+                        {% csrf_token %}
+
+                        <input type="hidden" name="action" value="delete_worker">
+                        <input type="hidden" name="worker_id" value="{{ worker.id }}">
+
+                        <button type="submit" class="danger-button">
+                            Remove
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="11">
+                    No delivery workers have been assigned yet.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>All Worker Profiles</h3>
+
+<p class="small-note">
+    This table shows every student account that has ever been given worker access.
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Student Username</th>
+            <th>Teacher</th>
+            <th>Grade</th>
+            <th>Hall</th>
+            <th>Packer</th>
+            <th>Delivery</th>
+            <th>Active</th>
+            <th>Total Packed</th>
+            <th>Total Delivered</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for worker in workers %}
+            <tr>
+                <td>{{ worker.roster_account.username }}</td>
+                <td>{{ worker.roster_account.teacher.last_name }}</td>
+                <td>{{ worker.roster_account.teacher.grade_level }}</td>
+                <td>{{ worker.roster_account.teacher.hall }}</td>
+
+                <td>
+                    {% if worker.can_pack %}
+                        Yes
+                    {% else %}
+                        No
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if worker.can_deliver %}
+                        Yes
+                    {% else %}
+                        No
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if worker.active %}
+                        Active
+                    {% else %}
+                        Inactive
+                    {% endif %}
+                </td>
+
+                <td>{{ worker.total_orders_packed }}</td>
+                <td>{{ worker.total_orders_delivered }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="9">
+                    No worker profiles have been created yet.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,257 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Admin Order Dashboard</h2>
+
+<p>
+    View, filter, and update student store orders.
+</p>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; margin-bottom: 25px;">
+    <div class="summary-card">
+        <h3>Total Orders</h3>
+        <p>{{ total_orders }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Pending</h3>
+        <p>{{ pending_orders }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Approved</h3>
+        <p>{{ approved_orders }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Packed</h3>
+        <p>{{ packed_orders }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Delivered</h3>
+        <p>{{ delivered_orders }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Canceled</h3>
+        <p>{{ canceled_orders }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Tickets Spent</h3>
+        <p>{{ total_tickets_spent }}</p>
+    </div>
+</div>
+
+<form method="get" style="margin-bottom: 25px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px;">
+
+        <div>
+            <label for="grade_level">Grade Level</label>
+            <select name="grade_level" id="grade_level">
+                <option value="">All Grades</option>
+
+                {% for grade in grade_levels %}
+                    <option value="{{ grade }}" {% if selected_grade_level == grade %}selected{% endif %}>
+                        {{ grade }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="hall">Hall</label>
+            <select name="hall" id="hall">
+                <option value="">All Halls</option>
+
+                {% for hall in halls %}
+                    <option value="{{ hall }}" {% if selected_hall == hall %}selected{% endif %}>
+                        {{ hall }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="teacher">Teacher</label>
+            <select name="teacher" id="teacher" onchange="this.form.submit()">
+                <option value="">All Teachers</option>
+
+                {% for teacher_name in teachers %}
+                    <option value="{{ teacher_name }}" {% if selected_teacher == teacher_name %}selected{% endif %}>
+                        {{ teacher_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        {% if selected_teacher %}
+    <div>
+        <label for="student">Student</label>
+        <select name="student" id="student">
+            <option value="">All Students for {{ selected_teacher }}</option>
+
+            {% for student_account in students %}
+                <option value="{{ student_account.id }}" {% if selected_student == student_account.id|stringformat:"s" %}selected{% endif %}>
+                    {{ student_account.username }}
+                </option>
+            {% endfor %}
+            </select>
+        </div>
+    {% else %}
+        <div>
+            <label>Student</label>
+            <select disabled>
+                <option>Select a teacher first</option>
+            </select>
+        </div>
+    {% endif %}
+        <div>
+            <label for="status">Status</label>
+            <select name="status" id="status">
+                <option value="">All Statuses</option>
+
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="search">Search Roster Username</label>
+            <input
+                type="text"
+                name="search"
+                id="search"
+                value="{{ search }}"
+                placeholder="Example: oliver01"
+            >
+        </div>
+    </div>
+
+    <br>
+
+    <button type="submit">Apply Filters</button>
+
+    <a class="button" href="{% url 'admin_order_dashboard' %}">
+        Clear Filters
+    </a>
+</form>
+
+<div style="margin-bottom: 20px;">
+    <a class="button" href="/admin/store/storeitem/">
+        Manage Store Items
+    </a>
+
+    <a class="button" href="/admin/store/order/">
+        Open Django Admin Orders
+    </a>
+</div>
+
+<div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; background: #f8fafc; border-radius: 10px;">
+    <h3>Archive Dashboard</h3>
+
+    <p class="small-note">
+        This will save a full summary of all active orders, including students, items, totals, and statuses.
+        The current dashboard will then reset and show no active orders.
+    </p>
+
+    <form
+        method="post"
+        action="{% url 'archive_order_dashboard' %}"
+        onsubmit="return confirm('Are you sure you want to archive all active orders and reset the dashboard?');"
+    >
+        {% csrf_token %}
+
+        <button type="submit" class="danger-button">
+            Archive All Active Orders
+        </button>
+
+        <a class="button" href="{% url 'archive_history' %}">
+            View Archive History
+        </a>
+    </form>
+</div>
+
+
+<table>
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Roster Account</th>
+            <th>Teacher</th>
+            <th>Grade</th>
+            <th>Hall</th>
+            <th>Items</th>
+            <th>Total Tickets</th>
+            <th>Status</th>
+            <th>Update Status</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for order in orders %}
+            <tr>
+                <td>#{{ order.id }}</td>
+
+                <td>
+                    {{ order.roster_account.username }}<br>
+                    <span class="small-note">
+                        Remaining: {{ order.roster_account.ticket_balance }}
+                    </span>
+                </td>
+
+                <td>{{ order.teacher_last_name_snapshot }}</td>
+                <td>{{ order.grade_level_snapshot }}</td>
+                <td>{{ order.hall_snapshot }}</td>
+
+                <td>
+                    {% for order_item in order.items.all %}
+                        <div>
+                            {{ order_item.quantity }} × {{ order_item.store_item.name }}
+                            <span class="small-note">
+                                ({{ order_item.store_item.category.name }})
+                            </span>
+                        </div>
+                    {% endfor %}
+                </td>
+
+                <td>{{ order.total_price }}</td>
+
+                <td>
+                    <strong>{{ order.get_status_display }}</strong>
+                </td>
+
+                <td>
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="order_id" value="{{ order.id }}">
+
+                        <select name="status">
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <button type="submit">Save</button>
+                    </form>
+                </td>
+
+                <td>{{ order.created_at|date:"M d, Y g:i A" }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="10">
+                    No orders match the selected filters.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

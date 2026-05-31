@@ -1,0 +1,44 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Order Submitted</h2>
+
+<p>
+    Your order was submitted successfully.
+</p>
+
+<p>
+    <strong>Order Number:</strong> {{ order.id }}<br>
+    <strong>Status:</strong> {{ order.get_status_display }}<br>
+    <strong>Total Tickets Spent:</strong> {{ order.total_price }}
+    <strong>Remaining Ticket Balance:</strong> {{ order.roster_account.ticket_balance }}
+</p>
+
+<h3>Items Ordered</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Item</th>
+            <th>Quantity</th>
+            <th>Item Price</th>
+            <th>Line Total</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for order_item in order.items.all %}
+            <tr>
+                <td>{{ order_item.store_item.name }}</td>
+                <td>{{ order_item.quantity }}</td>
+                <td>{{ order_item.item_price_at_time_of_order }}</td>
+                <td>{{ order_item.line_total }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<br>
+
+<a class="button" href="{% url 'student_store' %}">Back to Store</a>
+{% endblock %}

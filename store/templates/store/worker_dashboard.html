@@ -1,0 +1,65 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Worker Dashboard</h2>
+
+<p>
+    Logged in as: <strong>{{ worker_profile.roster_account.username }}</strong><br>
+    Teacher: <strong>{{ worker_profile.roster_account.teacher.last_name }}</strong><br>
+    Grade: <strong>{{ worker_profile.roster_account.teacher.grade_level }}</strong><br>
+    Hall: <strong>{{ worker_profile.roster_account.teacher.hall }}</strong>
+</p>
+
+<div class="item-grid">
+    {% if worker_profile.can_pack %}
+        <div class="item-card">
+            <h3>Packing Tool</h3>
+            <p>
+                Access assigned orders, pack items, upload proof, and mark orders packed.
+            </p>
+
+            <a class="button" href="{% url 'packer_dashboard' %}">
+                Open Packing Tool
+            </a>
+        </div>
+    {% endif %}
+
+    {% if worker_profile.can_deliver %}
+        <div class="item-card">
+            <h3>Delivery Tool</h3>
+            <p>
+                Access assigned homerooms, confirm receipts, and mark orders delivered.
+            </p>
+
+            <a class="button" href="{% url 'delivery_dashboard' %}">
+                Open Delivery Tool
+            </a>
+        </div>
+    {% endif %}
+
+    <div class="item-card">
+        <h3>Student Store</h3>
+        <p>
+            You can still use your regular student store account.
+        </p>
+
+        <a class="button" href="{% url 'student_store' %}">
+            Go to Student Store
+        </a>
+    </div>
+</div>
+
+<h3>Progress</h3>
+
+<table>
+    <tr>
+        <th>Total Orders Packed</th>
+        <td>{{ worker_profile.total_orders_packed }}</td>
+    </tr>
+
+    <tr>
+        <th>Total Orders Delivered</th>
+        <td>{{ worker_profile.total_orders_delivered }}</td>
+    </tr>
+</table>
+{% endblock %}

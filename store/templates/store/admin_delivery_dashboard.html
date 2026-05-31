@@ -1,0 +1,192 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Admin Delivery Dashboard</h2>
+
+<p>
+    Queue packed orders for delivery and assign delivery workers to homerooms.
+</p>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 15px; margin-bottom: 25px;">
+    <div class="summary-card">
+        <h3>Packed</h3>
+        <p>{{ packed_orders_count }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Queued Delivery</h3>
+        <p>{{ queued_delivery_count }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Out for Delivery</h3>
+        <p>{{ out_for_delivery_count }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Delivered</h3>
+        <p>{{ delivered_count }}</p>
+    </div>
+</div>
+
+<div class="item-card" style="margin-bottom: 25px;">
+    <h3>Step 1: Queue Packed Orders</h3>
+
+    <p>
+        This moves all packed orders into the delivery queue.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="queue_packed_orders">
+
+        <button type="submit">
+            Add Packed Orders to Delivery Queue
+        </button>
+    </form>
+</div>
+
+<div class="item-card" style="margin-bottom: 25px;">
+    <h3>Step 2: Assign Delivery Worker to Homeroom</h3>
+
+    <p>
+        Select one delivery worker and one homeroom with queued delivery orders.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="assign_delivery_worker">
+
+        <label for="delivery_worker_id">Delivery Worker</label>
+        <select name="delivery_worker_id" id="delivery_worker_id" required>
+            <option value="">Select delivery worker</option>
+
+            {% for worker in available_delivery_workers %}
+                <option value="{{ worker.id }}">
+                    {{ worker.roster_account.username }}
+                    — {{ worker.roster_account.teacher.last_name }}
+                    — {{ worker.roster_account.teacher.grade_level }}
+                    {{ worker.roster_account.teacher.hall }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="teacher_id">Homeroom</label>
+        <select name="teacher_id" id="teacher_id" required>
+            <option value="">Select homeroom</option>
+
+            {% for teacher in homerooms_with_queued_orders %}
+                <option value="{{ teacher.id }}">
+                    {{ teacher.last_name }} Homeroom
+                    — {{ teacher.grade_level }}
+                    — {{ teacher.hall }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">
+            Assign Delivery Route
+        </button>
+    </form>
+</div>
+
+<h3>Queued Delivery Orders</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Student</th>
+            <th>Teacher</th>
+            <th>Grade</th>
+            <th>Hall</th>
+            <th>Total Tickets</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for order in queued_orders %}
+            <tr>
+                <td>#{{ order.id }}</td>
+                <td>{{ order.roster_account.username }}</td>
+                <td>{{ order.teacher_last_name_snapshot }}</td>
+                <td>{{ order.grade_level_snapshot }}</td>
+                <td>{{ order.hall_snapshot }}</td>
+                <td>{{ order.total_price }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6">
+                    No orders are currently queued for delivery.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Active Delivery Assignments</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Worker</th>
+            <th>Homeroom</th>
+            <th>Grade</th>
+            <th>Hall</th>
+            <th>Status</th>
+            <th>Assigned</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for assignment in active_assignments %}
+            <tr>
+                <td>{{ assignment.delivery_worker.roster_account.username }}</td>
+                <td>{{ assignment.homeroom_teacher.last_name }}</td>
+                <td>{{ assignment.grade_level }}</td>
+                <td>{{ assignment.hall }}</td>
+                <td>{{ assignment.get_status_display }}</td>
+                <td>{{ assignment.assigned_at|date:"M d, Y g:i A" }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6">
+                    No active delivery assignments.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Recently Completed Deliveries</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Worker</th>
+            <th>Homeroom</th>
+            <th>Grade</th>
+            <th>Hall</th>
+            <th>Completed</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for assignment in completed_assignments %}
+            <tr>
+                <td>{{ assignment.delivery_worker.roster_account.username }}</td>
+                <td>{{ assignment.homeroom_teacher.last_name }}</td>
+                <td>{{ assignment.grade_level }}</td>
+                <td>{{ assignment.hall }}</td>
+                <td>{{ assignment.completed_at|date:"M d, Y g:i A" }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="5">
+                    No completed delivery assignments yet.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

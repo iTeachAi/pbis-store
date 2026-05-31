@@ -1,0 +1,17 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Student Login</h2>
+
+<p>
+    Enter the username and password from your teacher's roster login sheet.
+</p>
+
+<form method="post">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Login</button>
+</form>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Archive History</h2>
+
+<p>
+    View saved order archive summaries.
+</p>
+
+<a class="button" href="{% url 'admin_order_dashboard' %}">
+    Back to Order Dashboard
+</a>
+
+<table>
+    <thead>
+        <tr>
+            <th>Archive</th>
+            <th>Total Orders</th>
+            <th>Tickets Spent</th>
+            <th>Pending</th>
+            <th>Approved</th>
+            <th>Packed</th>
+            <th>Delivered</th>
+            <th>Canceled</th>
+            <th>Created By</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for archive in archives %}
+            <tr>
+                <td>
+                    <a href="{% url 'archive_detail' archive.id %}">
+                        {{ archive.title }}
+                    </a>
+                </td>
+                <td>{{ archive.total_orders }}</td>
+                <td>{{ archive.total_tickets_spent }}</td>
+                <td>{{ archive.pending_count }}</td>
+                <td>{{ archive.approved_count }}</td>
+                <td>{{ archive.packed_count }}</td>
+                <td>{{ archive.delivered_count }}</td>
+                <td>{{ archive.canceled_count }}</td>
+                <td>{{ archive.created_by }}</td>
+                <td>{{ archive.created_at|date:"M d, Y g:i A" }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="10">
+                    No archives have been created yet.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

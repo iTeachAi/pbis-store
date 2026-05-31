@@ -1,0 +1,118 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Teacher Admin Roles</h2>
+
+<p>
+    Assign limited admin roles to teachers based on what they need to oversee.
+</p>
+
+<div class="simple-alert warning-alert">
+    <strong>Important:</strong>
+    Packaging Overseers only see packaging-related tools.
+    Delivery Overseers only see delivery-related tools.
+    Managers can access the full Workday workflow.
+    Only superusers can manage this page.
+</div>
+
+<form method="get" style="margin-bottom: 20px;">
+    <label for="search">Search Teacher</label>
+    <input
+        type="text"
+        id="search"
+        name="search"
+        value="{{ search }}"
+        placeholder="Search by last name or email"
+    >
+
+    <button type="submit">Search</button>
+
+    <a class="button" href="{% url 'admin_teacher_admins' %}">
+        Clear
+    </a>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Teacher</th>
+            <th>Email</th>
+            <th>Grade</th>
+            <th>Hall</th>
+            <th>Current Role</th>
+            <th>Update Role</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for teacher in teachers %}
+            <tr>
+                <td>{{ teacher.last_name }}</td>
+                <td>{{ teacher.email }}</td>
+                <td>{{ teacher.grade_level }}</td>
+                <td>{{ teacher.hall }}</td>
+
+                <td>
+                    {% if teacher.user and teacher.user.is_superuser %}
+                        <span class="status-badge active-badge">Superuser</span>
+                    {% elif teacher.admin_role == "manager" %}
+                        <span class="status-badge active-badge">Manager</span>
+                    {% elif teacher.admin_role == "packaging_overseer" %}
+                        <span class="role-badge packer-badge">Packaging Overseer</span>
+                    {% elif teacher.admin_role == "delivery_overseer" %}
+                        <span class="role-badge delivery-badge">Delivery Overseer</span>
+                    {% else %}
+                        <span class="status-badge inactive-badge">Teacher Only</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if teacher.user and not teacher.user.is_superuser %}
+                        <form method="post">
+                            {% csrf_token %}
+
+                            <input type="hidden" name="teacher_id" value="{{ teacher.id }}">
+
+                            <select name="admin_role">
+                                <option value="none" {% if teacher.admin_role == "none" %}selected{% endif %}>
+                                    Teacher Only
+                                </option>
+
+                                <option value="packaging_overseer" {% if teacher.admin_role == "packaging_overseer" %}selected{% endif %}>
+                                    Packaging Overseer
+                                </option>
+
+                                <option value="delivery_overseer" {% if teacher.admin_role == "delivery_overseer" %}selected{% endif %}>
+                                    Delivery Overseer
+                                </option>
+
+                                <option value="manager" {% if teacher.admin_role == "manager" %}selected{% endif %}>
+                                    Manager
+                                </option>
+                            </select>
+
+                            <button type="submit">
+                                Save Role
+                            </button>
+                        </form>
+                    {% elif teacher.user and teacher.user.is_superuser %}
+                        <span class="small-note">
+                            Superuser cannot be changed here.
+                        </span>
+                    {% else %}
+                        <span class="small-note">
+                            No user account connected.
+                        </span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6">
+                    No teachers found.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

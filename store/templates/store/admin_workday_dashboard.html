@@ -1,0 +1,421 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Workday Dashboard</h2>
+
+<p>
+    Manage orders, workers, packing, delivery, and issues from one operations screen.
+</p>
+
+{% if active_session %}
+    <div class="item-card" style="margin-bottom: 20px;">
+        <h3>Active Workday</h3>
+
+        <p>
+            <strong>{{ active_session.title }}</strong><br>
+            Started: {{ active_session.started_at|date:"M d, Y g:i A" }}<br>
+            Started By: {{ active_session.started_by }}
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="end_workday">
+
+            <button type="submit" class="danger-button">
+                End Workday
+            </button>
+        </form>
+    </div>
+{% else %}
+    <div class="item-card" style="margin-bottom: 20px;">
+        <h3>Start Workday</h3>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="start_workday">
+
+            <label for="title">Workday Title</label>
+            <input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="Example: Friday PBIS Store Workday"
+            >
+
+            <button type="submit">
+                Start Workday
+            </button>
+        </form>
+    </div>
+{% endif %}
+
+<div class="tab-bar">
+    <button class="tab-button active" onclick="openWorkdayTab(event, 'overview')">Overview</button>
+    <button class="tab-button" onclick="openWorkdayTab(event, 'orders')">Orders</button>
+    <button class="tab-button" onclick="openWorkdayTab(event, 'workers')">Workers</button>
+    <button class="tab-button" onclick="openWorkdayTab(event, 'packing')">Packing</button>
+    <button class="tab-button" onclick="openWorkdayTab(event, 'delivery')">Delivery</button>
+    <button class="tab-button" onclick="openWorkdayTab(event, 'issues')">Issues</button>
+</div>
+
+<div id="overview" class="workday-tab active-tab">
+    <h3>Overview</h3>
+
+    <div class="summary-grid">
+        <div class="summary-card"><h3>Pending</h3><p>{{ order_status_counts.pending }}</p></div>
+        <div class="summary-card"><h3>Approved</h3><p>{{ order_status_counts.approved }}</p></div>
+        <div class="summary-card"><h3>Queued Packing</h3><p>{{ order_status_counts.queued_packing }}</p></div>
+        <div class="summary-card"><h3>Being Packed</h3><p>{{ order_status_counts.being_packed }}</p></div>
+        <div class="summary-card"><h3>Packed</h3><p>{{ order_status_counts.packed }}</p></div>
+        <div class="summary-card"><h3>Queued Delivery</h3><p>{{ order_status_counts.queued_delivery }}</p></div>
+        <div class="summary-card"><h3>Out Delivery</h3><p>{{ order_status_counts.out_for_delivery }}</p></div>
+        <div class="summary-card"><h3>Delivered</h3><p>{{ order_status_counts.delivered }}</p></div>
+        <div class="summary-card"><h3>Issues</h3><p>{{ order_status_counts.issue_reported }}</p></div>
+        <div class="summary-card"><h3>Tickets Spent</h3><p>{{ total_tickets_spent }}</p></div>
+    </div>
+
+    <h3>Low Inventory</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Inventory</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in low_inventory_items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.category.name }}</td>
+                    <td>{{ item.inventory_count }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="3">No low inventory items.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div id="orders" class="workday-tab">
+    <h3>Orders</h3>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="bulk_order_action">
+
+        <label for="bulk_action">Bulk Action</label>
+        <select name="bulk_action" id="bulk_action" required>
+            <option value="">Select action</option>
+            <option value="approve_selected">Approve Selected</option>
+            <option value="queue_selected_packing">Queue Selected for Packing</option>
+            <option value="cancel_no_refund">Cancel Selected - No Refund</option>
+            <option value="cancel_with_refund">Cancel Selected - Refund Tickets</option>
+        </select>
+
+        <label for="cancel_reason">Cancel Reason / Notes</label>
+        <textarea
+            id="cancel_reason"
+            name="cancel_reason"
+            rows="3"
+            placeholder="Optional reason for canceled orders."
+        ></textarea>
+
+        <button type="submit">
+            Apply Bulk Action
+        </button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Select</th>
+                    <th>Order</th>
+                    <th>Student</th>
+                    <th>Teacher</th>
+                    <th>Grade</th>
+                    <th>Hall</th>
+                    <th>Status</th>
+                    <th>Next Action</th>
+                    <th>Total</th>
+                    <th>Refunded</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in active_orders %}
+                    <tr>
+                        <td>
+                            <input type="checkbox" name="selected_orders" value="{{ order.id }}">
+                        </td>
+                        <td>#{{ order.id }}</td>
+                        <td>{{ order.roster_account.username }}</td>
+                        <td>{{ order.teacher_last_name_snapshot }}</td>
+                        <td>{{ order.grade_level_snapshot }}</td>
+                        <td>{{ order.hall_snapshot }}</td>
+                        <td>{{ order.get_status_display }}</td>
+                        <td>
+                            {% if order.status == "pending" %}
+                                Needs admin approval
+                            {% elif order.status == "approved" %}
+                                Ready to queue for packing
+                            {% elif order.status == "queued_packing" %}
+                                Waiting for packer
+                            {% elif order.status == "being_packed" %}
+                                Waiting for packing photo
+                            {% elif order.status == "packed" %}
+                                Ready for delivery queue
+                            {% elif order.status == "queued_delivery" %}
+                                Waiting for delivery assignment
+                            {% elif order.status == "out_for_delivery" %}
+                                Waiting for delivery confirmation
+                            {% elif order.status == "issue_reported" %}
+                                Needs admin response
+                            {% elif order.status == "delivered" %}
+                                Complete
+                            {% elif order.status == "canceled" %}
+                                Canceled
+                            {% endif %}
+                        </td>
+                        <td>{{ order.total_price }}</td>
+                        <td>
+                            {% if order.tickets_refunded %}
+                                Yes - {{ order.refund_amount }}
+                            {% else %}
+                                No
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="10">No active orders.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </form>
+</div>
+
+<div id="workers" class="workday-tab">
+    <h3>Workers</h3>
+
+    <p>
+        Manage full worker role editing from the Worker Management page.
+    </p>
+
+    <a class="button" href="{% url 'admin_worker_dashboard' %}">
+        Open Worker Management
+    </a>
+
+    <h3>Packers</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Worker</th>
+                <th>Status</th>
+                <th>Total Packed</th>
+                <th>Last Active</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for worker in packers %}
+                <tr>
+                    <td>{{ worker.roster_account.username }}</td>
+                    <td>{{ worker.get_work_status_display }}</td>
+                    <td>{{ worker.total_orders_packed }}</td>
+                    <td>
+                        {% if worker.last_active_at %}
+                            {{ worker.last_active_at|date:"M d, Y g:i A" }}
+                        {% else %}
+                            Not yet
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4">No packers assigned.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h3>Delivery Workers</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Worker</th>
+                <th>Status</th>
+                <th>Total Delivered</th>
+                <th>Last Active</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for worker in delivery_workers %}
+                <tr>
+                    <td>{{ worker.roster_account.username }}</td>
+                    <td>{{ worker.get_work_status_display }}</td>
+                    <td>{{ worker.total_orders_delivered }}</td>
+                    <td>
+                        {% if worker.last_active_at %}
+                            {{ worker.last_active_at|date:"M d, Y g:i A" }}
+                        {% else %}
+                            Not yet
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4">No delivery workers assigned.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div id="packing" class="workday-tab">
+    <h3>Packing</h3>
+
+    <a class="button" href="{% url 'admin_packing_dashboard' %}">
+        Open Packing Dashboard
+    </a>
+
+    <h3>Active Packing Assignments</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Order</th>
+                <th>Packer</th>
+                <th>Student</th>
+                <th>Status</th>
+                <th>Assigned</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for assignment in active_packing_assignments %}
+                <tr>
+                    <td>#{{ assignment.order.id }}</td>
+                    <td>{{ assignment.packer.roster_account.username }}</td>
+                    <td>{{ assignment.order.roster_account.username }}</td>
+                    <td>{{ assignment.get_status_display }}</td>
+                    <td>{{ assignment.assigned_at|date:"M d, Y g:i A" }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5">No active packing assignments.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div id="delivery" class="workday-tab">
+    <h3>Delivery</h3>
+
+    <a class="button" href="{% url 'admin_delivery_dashboard' %}">
+        Open Delivery Dashboard
+    </a>
+
+    <h3>Active Delivery Assignments</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Worker</th>
+                <th>Homeroom</th>
+                <th>Grade</th>
+                <th>Hall</th>
+                <th>Status</th>
+                <th>Assigned</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for assignment in active_delivery_assignments %}
+                <tr>
+                    <td>{{ assignment.delivery_worker.roster_account.username }}</td>
+                    <td>{{ assignment.homeroom_teacher.last_name }}</td>
+                    <td>{{ assignment.grade_level }}</td>
+                    <td>{{ assignment.hall }}</td>
+                    <td>{{ assignment.get_status_display }}</td>
+                    <td>{{ assignment.assigned_at|date:"M d, Y g:i A" }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="6">No active delivery assignments.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div id="issues" class="workday-tab">
+    <h3>Issues</h3>
+
+    <a class="button" href="{% url 'admin_delivery_issue_dashboard' %}">
+        Open Delivery Issues
+    </a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Order</th>
+                <th>Student</th>
+                <th>Issue</th>
+                <th>Reported By</th>
+                <th>Description</th>
+                <th>Admin Response</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for issue in open_delivery_issues %}
+                <tr>
+                    <td>#{{ issue.order.id }}</td>
+                    <td>{{ issue.order.roster_account.username }}</td>
+                    <td>{{ issue.get_issue_type_display }}</td>
+                    <td>{{ issue.reported_by.roster_account.username }}</td>
+                    <td>{{ issue.description }}</td>
+                    <td>
+                        {% if issue.admin_response %}
+                            {{ issue.admin_response }}
+                        {% else %}
+                            Needs response
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="6">No open delivery issues.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function openWorkdayTab(event, tabName) {
+        const tabs = document.querySelectorAll(".workday-tab");
+        const buttons = document.querySelectorAll(".tab-button");
+
+        tabs.forEach(function(tab) {
+            tab.classList.remove("active-tab");
+        });
+
+        buttons.forEach(function(button) {
+            button.classList.remove("active");
+        });
+
+        document.getElementById(tabName).classList.add("active-tab");
+        event.currentTarget.classList.add("active");
+    }
+</script>
+{% endblock %}

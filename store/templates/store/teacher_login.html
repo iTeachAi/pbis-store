@@ -1,0 +1,25 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Teacher Login</h2>
+
+<p>
+    Teachers should log in using the email and password created during registration.
+</p>
+
+<form method="post">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Teacher Login</button>
+</form>
+
+<p class="small-note">
+    Forgot your password?
+    <a href="{% url 'teacher_password_reset' %}">
+        Reset it here
+    </a>.
+</p>
+
+{% endblock %}

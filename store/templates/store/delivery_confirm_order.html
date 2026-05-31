@@ -1,0 +1,98 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Confirm Delivery for Order #{{ order.id }}</h2>
+
+<p>
+    Student Username: <strong>{{ order.roster_account.username }}</strong><br>
+    Teacher: <strong>{{ order.teacher_last_name_snapshot }}</strong><br>
+    Grade: <strong>{{ order.grade_level_snapshot }}</strong><br>
+    Hall: <strong>{{ order.hall_snapshot }}</strong>
+</p>
+
+<h3>Receipt / Items</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Quantity</th>
+            <th>Ticket Cost</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for order_item in order.items.all %}
+            <tr>
+                <td>{{ order_item.store_item.name }}</td>
+                <td>
+                    {% if order_item.store_item.category %}
+                        {{ order_item.store_item.category.name }}
+                    {% else %}
+                        No Category
+                    {% endif %}
+                </td>
+                <td>{{ order_item.quantity }}</td>
+                <td>{{ order_item.item_price_at_time_of_order }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<br>
+
+<form method="post">
+    {% csrf_token %}
+
+    <label for="confirmed_student_username">
+        Confirm Student Username with Teacher
+    </label>
+    <input
+        type="text"
+        id="confirmed_student_username"
+        name="confirmed_student_username"
+        placeholder="Example: {{ order.roster_account.username }}"
+        required
+    >
+
+    <label>
+        <input type="checkbox" name="teacher_confirmed">
+        Teacher confirmed the roster username is correct
+    </label>
+
+    <br><br>
+
+    <label>
+        <input type="checkbox" name="student_confirmed">
+        Student confirmed the items are correct
+    </label>
+
+    <br><br>
+
+    <label>
+        <input type="checkbox" name="receipt_confirmed">
+        Receipt/items were checked before delivery
+    </label>
+
+    <br><br>
+
+    <label for="notes">Delivery Notes</label>
+    <textarea
+        id="notes"
+        name="notes"
+        rows="4"
+        placeholder="Optional notes about this delivery."
+    ></textarea>
+
+    <button type="submit">
+        Mark Delivered
+    </button>
+</form>
+
+<br>
+
+<a class="button" href="{% url 'delivery_dashboard' %}">
+    Back to Delivery Dashboard
+</a>
+{% endblock %}

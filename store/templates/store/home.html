@@ -1,0 +1,78 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Welcome to the PBIS Store</h2>
+
+<p>
+    Students can access the store using the username and password provided by their teacher.
+    Teachers can register or log in to manage roster accounts and ticket balances.
+</p>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 25px;">
+
+    <div class="item-card">
+        <h3>Students</h3>
+        <p>
+            Log in and shop using your available ticket balance.
+        </p>
+
+        <a class="button" href="{% url 'student_store' %}">
+            Go to Student Store
+        </a>
+    </div>
+
+    <div class="item-card">
+        <h3>Teachers</h3>
+        <p>
+            Log in to view student accounts, manage rosters,  and update tickets.
+        </p>
+
+        <a class="button" href="{% url 'teacher_login' %}">
+            Teacher Login
+        </a>
+    </div>
+
+    {% if show_admin_navigation %}
+        <div class="item-card">
+            <h3>Admin Tools</h3>
+            <p>
+                Access the tools available for your assigned role.
+            </p>
+
+            <div class="button-group">
+                {% if can_view_order_dashboard %}
+                    <a class="button" href="{% url 'admin_order_dashboard' %}">
+                        Order Dashboard
+                    </a>
+                {% endif %}
+
+                {% if can_view_workday_dashboard %}
+                    <a class="button" href="{% url 'admin_workday_dashboard' %}">
+                        Workday Dashboard
+                    </a>
+                {% endif %}
+
+                {% if can_view_fulfillment_overview %}
+                    <a class="button" href="{% url 'admin_fulfillment_overview' %}">
+                        Fulfillment Overview
+                    </a>
+                {% endif %}
+
+                {% if can_view_packing_dashboard %}
+                    <a class="button" href="{% url 'admin_packing_dashboard' %}">
+                        Packing
+                    </a>
+                {% endif %}
+
+                {% if can_view_delivery_dashboard %}
+                    <a class="button" href="{% url 'admin_delivery_dashboard' %}">
+                        Delivery
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+    </div>
+
+</div>
+{% endblock %}

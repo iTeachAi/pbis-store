@@ -1,0 +1,379 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Fulfillment Overview</h2>
+
+<p>
+    Monitor the full PBIS Store fulfillment workflow from order approval to final delivery.
+</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 25px;">
+    <a class="button" href="{% url 'admin_order_dashboard' %}">
+        Order Dashboard
+    </a>
+
+    <a class="button" href="{% url 'admin_packing_dashboard' %}">
+        Packing Dashboard
+    </a>
+
+    <a class="button" href="{% url 'admin_delivery_dashboard' %}">
+        Delivery Dashboard
+    </a>
+
+    <a class="button" href="{% url 'admin_worker_dashboard' %}">
+        Worker Management
+    </a>
+
+    <a class="button" href="{% url 'archive_history' %}">
+        Archive History
+    </a>
+</div>
+
+<h3>Order Status Snapshot</h3>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; margin-bottom: 30px;">
+    <div class="summary-card">
+        <h3>Total Active</h3>
+        <p>{{ total_active_orders }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Pending</h3>
+        <p>{{ order_status_counts.pending }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Approved</h3>
+        <p>{{ order_status_counts.approved }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Queued Packing</h3>
+        <p>{{ order_status_counts.queued_packing }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Being Packed</h3>
+        <p>{{ order_status_counts.being_packed }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Packed</h3>
+        <p>{{ order_status_counts.packed }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Queued Delivery</h3>
+        <p>{{ order_status_counts.queued_delivery }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Out Delivery</h3>
+        <p>{{ order_status_counts.out_for_delivery }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Delivered</h3>
+        <p>{{ order_status_counts.delivered }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Canceled</h3>
+        <p>{{ order_status_counts.canceled }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Tickets Spent</h3>
+        <p>{{ total_tickets_spent }}</p>
+    </div>
+</div>
+
+<h3>Active Packing Assignments</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Packer</th>
+            <th>Student</th>
+            <th>Status</th>
+            <th>Assigned</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for assignment in active_packing_assignments %}
+            <tr>
+                <td>#{{ assignment.order.id }}</td>
+                <td>{{ assignment.packer.roster_account.username }}</td>
+                <td>{{ assignment.order.roster_account.username }}</td>
+                <td>{{ assignment.get_status_display }}</td>
+                <td>{{ assignment.assigned_at|date:"M d, Y g:i A" }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="5">No active packing assignments.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Active Delivery Assignments</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Worker</th>
+            <th>Homeroom</th>
+            <th>Grade</th>
+            <th>Hall</th>
+            <th>Status</th>
+            <th>Assigned</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for assignment in active_delivery_assignments %}
+            <tr>
+                <td>{{ assignment.delivery_worker.roster_account.username }}</td>
+                <td>{{ assignment.homeroom_teacher.last_name }}</td>
+                <td>{{ assignment.grade_level }}</td>
+                <td>{{ assignment.hall }}</td>
+                <td>{{ assignment.get_status_display }}</td>
+                <td>{{ assignment.assigned_at|date:"M d, Y g:i A" }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6">No active delivery assignments.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Worker Progress</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Worker</th>
+            <th>Teacher</th>
+            <th>Grade</th>
+            <th>Hall</th>
+            <th>Packer</th>
+            <th>Delivery</th>
+            <th>Total Packed</th>
+            <th>Total Delivered</th>
+            <th>Last Active</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for worker in worker_profiles %}
+            <tr>
+                <td>{{ worker.roster_account.username }}</td>
+                <td>{{ worker.roster_account.teacher.last_name }}</td>
+                <td>{{ worker.roster_account.teacher.grade_level }}</td>
+                <td>{{ worker.roster_account.teacher.hall }}</td>
+
+                <td>
+                    {% if worker.can_pack %}
+                        Yes
+                    {% else %}
+                        No
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if worker.can_deliver %}
+                        Yes
+                    {% else %}
+                        No
+                    {% endif %}
+                </td>
+
+                <td>{{ worker.total_orders_packed }}</td>
+                <td>{{ worker.total_orders_delivered }}</td>
+
+                <td>
+                    {% if worker.last_active_at %}
+                        {{ worker.last_active_at|date:"M d, Y g:i A" }}
+                    {% else %}
+                        Not yet
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="9">No active workers found.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Recently Packed Orders</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Packer</th>
+            <th>Student</th>
+            <th>Photo</th>
+            <th>Completed</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for assignment in recent_packed_assignments %}
+            <tr>
+                <td>#{{ assignment.order.id }}</td>
+                <td>{{ assignment.packer.roster_account.username }}</td>
+                <td>{{ assignment.order.roster_account.username }}</td>
+                <td>
+                    {% if assignment.packed_photo %}
+                        <a href="{{ assignment.packed_photo.url }}" target="_blank">
+                            View Photo
+                        </a>
+                    {% else %}
+                        No photo
+                    {% endif %}
+                </td>
+                <td>{{ assignment.completed_at|date:"M d, Y g:i A" }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="5">No packed orders yet.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Recently Delivered Orders</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Delivery Worker</th>
+            <th>Student</th>
+            <th>Teacher Confirmed</th>
+            <th>Student Confirmed</th>
+            <th>Receipt Confirmed</th>
+            <th>Delivered</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for confirmation in recent_delivery_confirmations %}
+            <tr>
+                <td>#{{ confirmation.order.id }}</td>
+                <td>{{ confirmation.delivery_worker.roster_account.username }}</td>
+                <td>{{ confirmation.order.roster_account.username }}</td>
+
+                <td>
+                    {% if confirmation.teacher_confirmed %}
+                        Yes
+                    {% else %}
+                        No
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if confirmation.student_confirmed %}
+                        Yes
+                    {% else %}
+                        No
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if confirmation.receipt_confirmed %}
+                        Yes
+                    {% else %}
+                        No
+                    {% endif %}
+                </td>
+
+                <td>{{ confirmation.delivered_at|date:"M d, Y g:i A" }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="7">No delivered orders yet.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Reported Packing Issues</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Packer</th>
+            <th>Student</th>
+            <th>Notes</th>
+            <th>Reported</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for assignment in issue_packing_assignments %}
+            <tr>
+                <td>#{{ assignment.order.id }}</td>
+                <td>{{ assignment.packer.roster_account.username }}</td>
+                <td>{{ assignment.order.roster_account.username }}</td>
+                <td>{{ assignment.notes }}</td>
+                <td>{{ assignment.completed_at|date:"M d, Y g:i A" }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="5">No packing issues reported.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+    
+</table>
+<h3>Open Delivery Issues</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Student</th>
+            <th>Issue</th>
+            <th>Reported By</th>
+            <th>Description</th>
+            <th>Admin Response</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for issue in open_delivery_issues %}
+            <tr>
+                <td>#{{ issue.order.id }}</td>
+                <td>{{ issue.order.roster_account.username }}</td>
+                <td>{{ issue.get_issue_type_display }}</td>
+                <td>{{ issue.reported_by.roster_account.username }}</td>
+                <td>{{ issue.description }}</td>
+                <td>
+                    {% if issue.admin_response %}
+                        {{ issue.admin_response }}
+                    {% else %}
+                        <a class="button" href="{% url 'admin_delivery_issue_dashboard' %}">
+                            Respond
+                        </a>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6">
+                    No open delivery issues.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

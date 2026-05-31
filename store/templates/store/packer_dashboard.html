@@ -1,0 +1,40 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Packing Dashboard</h2>
+
+<p>
+    Packer: <strong>{{ worker_profile.roster_account.username }}</strong>
+</p>
+
+{% if assignment %}
+    <div class="item-card">
+        <h3>Your Current Order</h3>
+
+        <p>
+            Order: <strong>#{{ assignment.order.id }}</strong><br>
+            Student: <strong>{{ assignment.order.roster_account.username }}</strong><br>
+            Teacher: <strong>{{ assignment.order.teacher_last_name_snapshot }}</strong><br>
+            Grade: <strong>{{ assignment.order.grade_level_snapshot }}</strong><br>
+            Hall: <strong>{{ assignment.order.hall_snapshot }}</strong><br>
+            Status: <strong>{{ assignment.get_status_display }}</strong>
+        </p>
+
+        <a class="button" href="{% url 'packer_order_detail' assignment.id %}">
+            Open Order
+        </a>
+    </div>
+{% else %}
+    <div class="item-card">
+        <h3>No Orders Available</h3>
+
+        <p>
+            There are no queued packing orders available right now.
+        </p>
+
+        <a class="button" href="{% url 'worker_dashboard' %}">
+            Back to Worker Dashboard
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

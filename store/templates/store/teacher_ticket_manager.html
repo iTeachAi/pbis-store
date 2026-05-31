@@ -1,0 +1,61 @@
+{% extends "store/base.html" %}
+
+{% block content %}
+<h2>Update Student Ticket Balances</h2>
+
+<p>
+    Teacher: <strong>{{ teacher.last_name }}</strong><br>
+    Grade Level: <strong>{{ teacher.grade_level }}</strong><br>
+    Hall: <strong>{{ teacher.hall }}</strong><br>
+    Homeroom: <strong>{{ teacher.homeroom_name }}</strong>
+</p>
+
+<form method="post">
+    {% csrf_token %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>Roster Number</th>
+                <th>Username</th>
+                <th>Current Tickets</th>
+                <th>Update Ticket Balance</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for account in roster_accounts %}
+                {% if account.active %}
+                    <tr>
+                        <td>{{ account.roster_number }}</td>
+                        <td>{{ account.username }}</td>
+                        <td>{{ account.ticket_balance }}</td>
+                        <td>
+                            <input
+                                type="number"
+                                name="tickets_{{ account.id }}"
+                                value="{{ account.ticket_balance }}"
+                                min="0"
+                            >
+                        </td>
+                    </tr>
+                {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <br>
+
+    <button type="submit">Save Ticket Balances</button>
+</form>
+
+<br>
+
+<a class="button" href="{% url 'teacher_roster_sheet' %}">
+    Back to Roster Sheet
+</a>
+
+<a class="button" href="{% url 'teacher_dashboard' %}">
+    Back to Teacher Dashboard
+</a>
+{% endblock %}
